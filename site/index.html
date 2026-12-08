@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mountain Misfits · Snow Map Europe</title>
+<meta name="description" content="Every ski resort in Europe, its runs and the snow coming this week. Made by riders, for riders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="checker"></div>
+  <div class="wrap">
+    <p class="kicker">MOUNTAIN MISFITS // SNOW MAP EUROPE</p>
+    <h1><span class="b1">WHERE</span> <span class="b2">IS</span> <span class="b3">IT</span> <span class="b4">DUMPING?</span></h1>
+    <p class="torn">every ski resort in Europe.<br>its runs. the snow coming in the next 3 days.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section aria-labelledby="pow-title">
+    <h2 id="pow-title" class="sticker">POW ALERT · NEXT 72H</h2>
+    <ol id="pow" class="pow"><li class="muted">loading forecasts…</li></ol>
+    <p class="muted small" id="updated"></p>
+  </section>
+
+  <section aria-labelledby="all-title">
+    <h2 id="all-title" class="sticker alt">ALL RESORTS</h2>
+    <div class="filters">
+      <label>Search <input id="q" type="search" placeholder="resort or region" autocomplete="off"></label>
+      <label>Country <select id="country"><option value="">all</option></select></label>
+      <label>Sort by <select id="sort">
+        <option value="km">km of runs</option>
+        <option value="snow">snow in 72h</option>
+        <option value="top">highest summit</option>
+        <option value="name">name</option>
+      </select></label>
+    </div>
+    <p id="count" class="muted small"></p>
+    <div id="list" class="grid"></div>
+    <button id="more" class="more" type="button" hidden>show more</button>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Resorts, runs and lifts: <a href="https://openskimap.org">OpenSkiMap</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL).
+  Weather: <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Snow in cm is an estimate from precipitation at freezing temperatures.</p>
+  <p><strong>Always check the official resort site and the avalanche bulletin before you ride.</strong></p>
+  <p class="tag">#mountainmisfits</p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

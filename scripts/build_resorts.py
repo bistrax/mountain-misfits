@@ -1,0 +1,81 @@
+"""Scarica le stazioni sciistiche da OpenSkiMap e tiene solo quelle europee con piste da discesa.
+
+Uscita: site/data/resorts.json
+Dati: OpenSkiMap / OpenStreetMap, licenza ODbL (attribuzione obbligatoria, vedi il piè di pagina del sito).
+"""
+import json, math, os, sys, urllib.request
+
+URL = os.environ.get("OPENSKIMAP_URL", "https://tiles.openskimap.org/geojson/ski_areas.geojson")
+OUT = os.path.join(os.path.dirname(__file__), "..", "site", "data", "resorts.json")
+UA = "MountainMisfits/1.0 (github.com/bistrax/mountain-misfits)"
+# Europa geografica, Islanda compresa, Russia europea fino agli Urali
+LON_MIN, LON_MAX, LAT_MIN, LAT_MAX = -25.0, 60.0, 34.0, 72.0
+
+
+def centro(geom):
+    pts = []
+    def raccogli(c):
+        if isinstance(c, (list, tuple)) and c and isinstance(c[0], (int, float)):
+            pts.append(c)
+        elif isinstance(c, (list, tuple)):
+            for x in c:
+                raccogli(x)
+    raccogli((geom or {}).get("coordinates"))
+    if not pts:
+        return None
+    return [sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)]
+
+
+def km(d, *chiavi):
+    for k in chiavi:
+        d = (d or {}).get(k)
+    return round(d, 1) if isinstance(d, (int, float)) else 0
+
+
+def main():
+    req = urllib.request.Request(URL, headers={"User-Agent": UA})
+    with urllib.request.urlopen(req, timeout=300) as r:
+        dati = json.load(r)
+    stazioni = []
+    for f in dati.get("features", []):
+        p = f.get("properties") or {}
+        if "downhill" not in (p.get("activities") or []):
+            continue
+        if p.get("status") not in (None, "operating"):
+            continue
+        nome = p.get("name")
+        c = centro(f.get("geometry"))
+        if not nome or not c or not (LON_MIN <= c[0] <= LON_MAX and LAT_MIN <= c[1] <= LAT_MAX):
+            continue
+        loc = p.get("location") or {}
+        en = ((loc.get("localized") or {}).get("en") or {})
+        st = p.get("statistics") or {}
+        diff = ((((st.get("runs") or {}).get("byActivity") or {}).get("downhill") or {}).get("byDifficulty") or {})
+        piste = {k: km(diff, k, "lengthInKm") for k in ("novice", "easy", "intermediate", "advanced", "expert", "freeride", "other")}
+        impianti = 0
+        for t in ((st.get("lifts") or {}).get("byType") or {}).values():
+            impianti += (t or {}).get("count", 0) or 0
+        lo, hi = st.get("minElevation"), st.get("maxElevation")
+        stazioni.append({
+            "id": p.get("id") or f.get("id"),
+            "name": nome,
+            "country": en.get("country") or loc.get("iso3166_1Alpha2") or "",
+            "cc": loc.get("iso3166_1Alpha2") or "",
+            "region": en.get("region") or "",
+            "lon": round(c[0], 4), "lat": round(c[1], 4),
+            "minEl": round(lo) if isinstance(lo, (int, float)) else None,
+            "maxEl": round(hi) if isinstance(hi, (int, float)) else None,
+            "runsKm": piste,
+            "totalKm": round(sum(piste.values()), 1),
+            "lifts": impianti,
+            "website": (p.get("websites") or [None])[0],
+        })
+    stazioni.sort(key=lambda s: -s["totalKm"])
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump({"source": "OpenSkiMap / OpenStreetMap (ODbL)", "count": len(stazioni), "resorts": stazioni}, fh, ensure_ascii=False, separators=(",", ":"))
+    print(f"{len(stazioni)} stazioni europee salvate")
+
+
+if __name__ == "__main__":
+    sys.exit(main())
