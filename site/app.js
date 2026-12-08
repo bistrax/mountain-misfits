@@ -63,7 +63,7 @@
       '<figcaption><a href="' + esc(ph.page) + '" target="_blank" rel="noopener">photo: ' + esc(ph.author) + ' · ' + esc(ph.license) + ' · Wikimedia Commons</a></figcaption></figure>' : '';
     return '<article class="card">' + photo + '<h3>' + esc(r.name) + '</h3>' +
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
-      '<div class="facts"><span>⛰ ' + el + '</span><span>' + total + ' km of runs</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
+      '<div class="facts"><span>⛰ ' + el + '</span><span title="length of the runs drawn on OpenStreetMap: often lower than what the resort advertises">' + total + ' km mapped*</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
       (ol ? '<div class="outlook ' + ol[1] + '">' + ol[0] + '<span>snow outlook · estimate</span></div>' : '') +
       nowHtml +
