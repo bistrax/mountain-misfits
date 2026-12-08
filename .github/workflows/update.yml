@@ -37,8 +37,16 @@ jobs:
           git pull --rebase
           git push
 
-      - name: Meteo da MET Norway
-        run: python scripts/fetch_weather.py
+      - name: Meteo da MET Norway (solo aggiornamenti programmati o manuali)
+        if: github.event_name != 'push' || hashFiles('site/data/weather.json') == ''
+        run: |
+          python scripts/fetch_weather.py
+          git config user.name "mountain-misfits-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -f site/data/weather.json
+          git diff --cached --quiet || git commit -m "Aggiorna il meteo"
+          git pull --rebase
+          git push
 
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
