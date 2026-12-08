@@ -46,3 +46,4 @@ input:focus,select:focus,button:focus{outline:3px solid var(--lime);outline-offs
 .foot{border-top:3px dashed var(--grey);padding-top:20px;margin-top:60px;font-size:14px;color:var(--grey)}
 .foot strong{color:var(--paper)}
 .tag{font-family:'Permanent Marker',cursive;color:var(--lime);font-size:30px;transform:rotate(-3deg);display:inline-block}
+[hidden]{display:none!important}
