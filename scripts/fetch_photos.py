@@ -12,12 +12,12 @@ UA = "MountainMisfits/1.0 (github.com/bistrax/mountain-misfits)"
 OK = re.compile(r"^(cc0|public domain|pd|cc by(-sa)? [0-9.]+|cc by(-sa)?)", re.I)
 
 
-def get(api, params):
+def get(api, params, attesa=60):
     url = api + "?" + urllib.parse.urlencode(dict(params, format="json"))
     for tentativo in range(4):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=attesa) as r:
                 return json.load(r)
         except Exception as e:
             print("riprovo:", e)
@@ -39,17 +39,16 @@ def main():
 
     # stazioni senza voce collegata: cerco le voci "stazione sciistica" con foto vicine e con il nome compatibile
     sparql = """SELECT ?item ?label ?img ?coord WHERE {
-      ?item wdt:P31/wdt:P279* wd:Q130003; wdt:P18 ?img; wdt:P625 ?coord.
-      SERVICE wikibase:box { ?item wdt:P625 ?coord.
-        bd:serviceParam wikibase:cornerSouthWest "Point(-25 34)"^^geo:wktLiteral.
-        bd:serviceParam wikibase:cornerNorthEast "Point(60 72)"^^geo:wktLiteral. }
-      ?item rdfs:label ?label. FILTER(LANG(?label) IN ("en","de","fr","it","es","sl","cs","pl","sk","no","sv","fi"))
+      ?item wdt:P31 wd:Q130003; wdt:P18 ?img; wdt:P625 ?coord; rdfs:label ?label.
+      FILTER(LANG(?label) IN ("en","de","fr","it","es","sl","cs","pl","sk","nb","sv","fi"))
     }"""
-    d = get("https://query.wikidata.org/sparql", {"query": sparql})
+    d = get("https://query.wikidata.org/sparql", {"query": sparql}, attesa=180)
     cand = {}
     for b in ((d.get("results") or {}).get("bindings") or []):
         m = re.match(r"Point\(([-0-9.e]+) ([-0-9.e]+)\)", b["coord"]["value"])
         if not m:
+            continue
+        if not (-25 <= float(m.group(1)) <= 60 and 34 <= float(m.group(2)) <= 72):
             continue
         qid = b["item"]["value"].rsplit("/", 1)[1]
         c = cand.setdefault(qid, {"lon": float(m.group(1)), "lat": float(m.group(2)), "img": b["img"]["value"], "names": set()})
