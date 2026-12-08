@@ -73,6 +73,7 @@ def main():
             "totalKm": round(sum(piste.values()), 1),
             "lifts": impianti,
             "website": (p.get("websites") or [None])[0],
+            "wikidata": p.get("wikidataID") or None,
         })
     stazioni.sort(key=lambda s: -s["totalKm"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)

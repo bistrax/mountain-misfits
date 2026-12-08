@@ -3,7 +3,7 @@
   var KIND = ['novice', 'easy', 'intermediate', 'advanced', 'expert', 'freeride', 'other'];
   var LABEL = { novice: 'green', easy: 'blue', intermediate: 'red', advanced: 'black', expert: 'expert', freeride: 'freeride', other: 'other' };
   var PAGE = 48;
-  var state = { resorts: [], weather: {}, shown: PAGE };
+  var state = { resorts: [], weather: {}, photos: {}, shown: PAGE };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -58,7 +58,10 @@
     var base = (w.base && w.base[0] && w.base[0].tmin != null) ? 'base today ' + Math.round(w.base[0].tmin) + '° / ' + Math.round(w.base[0].tmax) + '°' : '';
     var ol = outlook(w);
     var nowHtml = now(w.topNow, 'summit now') + now(w.baseNow, 'base now');
-    return '<article class="card"><h3>' + esc(r.name) + '</h3>' +
+    var ph = state.photos[String(r.id)];
+    var photo = ph ? '<figure class="photo"><img src="' + esc(ph.src) + '" alt="' + esc(r.name) + '" loading="lazy" referrerpolicy="no-referrer">' +
+      '<figcaption><a href="' + esc(ph.page) + '" target="_blank" rel="noopener">photo: ' + esc(ph.author) + ' · ' + esc(ph.license) + ' · Wikimedia Commons</a></figcaption></figure>' : '';
+    return '<article class="card">' + photo + '<h3>' + esc(r.name) + '</h3>' +
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="facts"><span>⛰ ' + el + '</span><span>' + total + ' km of runs</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
@@ -97,11 +100,12 @@
   }
   function load(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 
-  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; })]).then(function (res) {
+  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; }), load('data/photos.json').catch(function () { return { photos: {} }; })]).then(function (res) {
     state.resorts = res[0].resorts || [];
     var names = (typeof Intl !== 'undefined' && Intl.DisplayNames) ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
     state.resorts.forEach(function (r) { if (!r.country && r.cc && names) { try { r.country = names.of(r.cc); } catch (e) {} } });
     state.weather = res[1].weather || {};
+    state.photos = res[2].photos || {};
     if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · estimate at summit altitude';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();
     $('country').innerHTML = '<option value="">all</option>' + countries.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
