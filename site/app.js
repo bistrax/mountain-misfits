@@ -18,6 +18,32 @@
     var t = (d.tmin == null) ? '' : Math.round(d.tmin) + '° / ' + Math.round(d.tmax) + '°';
     return '<div class="day' + (d.snowCm >= 5 ? ' snow' : '') + '"><span>' + esc(name) + '</span><b>' + (d.snowCm || 0) + ' cm</b>' + esc(t) + '</div>';
   }
+  var SKY = { clearsky: 'clear', fair: 'fair', partlycloudy: 'partly cloudy', cloudy: 'cloudy', fog: 'fog',
+    lightsnow: 'light snow', snow: 'snowing', heavysnow: 'heavy snow', lightsnowshowers: 'snow showers', snowshowers: 'snow showers', heavysnowshowers: 'heavy snow showers',
+    lightrain: 'light rain', rain: 'rain', heavyrain: 'heavy rain', lightrainshowers: 'rain showers', rainshowers: 'rain showers', heavyrainshowers: 'heavy rain showers',
+    lightsleet: 'light sleet', sleet: 'sleet', heavysleet: 'heavy sleet', sleetshowers: 'sleet showers', lightsleetshowers: 'sleet showers' };
+  function now(n, label) {
+    if (!n || n.t == null) return '';
+    var parts = [Math.round(n.t) + '°C'];
+    if (n.rh != null) parts.push('humidity ' + Math.round(n.rh) + '%');
+    if (n.wind != null) parts.push('wind ' + n.wind + ' km/h');
+    if (n.sky) parts.push(SKY[n.sky] || n.sky);
+    return '<div class="now"><b>' + label + '</b> ' + esc(parts.join(' · ')) + '</div>';
+  }
+  function outlook(w) {
+    var t = w.top || [], b = w.base || [];
+    if (!t.length) return null;
+    var snow2 = (t[0].snowCm || 0) + ((t[1] && t[1].snowCm) || 0);
+    var rain2 = ((b[0] && b[0].rainMm) || 0) + ((b[1] && b[1].rainMm) || 0);
+    var wind = Math.max.apply(null, t.slice(0, 2).map(function (d) { return d.windMax || 0; }));
+    if (wind >= 60) return ['WINDY · LIFTS MAY STOP', 'o-wind'];
+    if (snow2 >= 10 && (t[0].tmax == null || t[0].tmax <= 0)) return ['POW ON THE WAY', 'o-pow'];
+    if (rain2 >= 2) return ['RAIN AT THE BASE', 'o-rain'];
+    if (t[0].tmax != null && t[0].tmax > 1) return ['SOFT · WET SNOW UP TOP', 'o-soft'];
+    if (snow2 < 2 && t[0].tmin != null && t[0].tmin <= -8) return ['COLD · FIRM SNOW', 'o-firm'];
+    if (snow2 >= 2) return ['LIGHT FRESH SNOW', 'o-pow'];
+    return ['STABLE · NO NEW SNOW', 'o-firm'];
+  }
   function card(r) {
     var w = state.weather[String(r.id)] || {};
     var total = r.totalKm || 0;
@@ -30,10 +56,14 @@
     var el = (r.minEl != null && r.maxEl != null) ? r.minEl + '–' + r.maxEl + ' m' : 'altitude n/a';
     var top = (w.top || []).map(day).join('');
     var base = (w.base && w.base[0] && w.base[0].tmin != null) ? 'base today ' + Math.round(w.base[0].tmin) + '° / ' + Math.round(w.base[0].tmax) + '°' : '';
+    var ol = outlook(w);
+    var nowHtml = now(w.topNow, 'summit now') + now(w.baseNow, 'base now');
     return '<article class="card"><h3>' + esc(r.name) + '</h3>' +
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="facts"><span>⛰ ' + el + '</span><span>' + total + ' km of runs</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
+      (ol ? '<div class="outlook ' + ol[1] + '">' + ol[0] + '<span>snow outlook · estimate</span></div>' : '') +
+      nowHtml +
       (top ? '<p class="small muted" style="margin:0">summit forecast</p><div class="days">' + top + '</div>' : '<p class="small muted">forecast coming soon</p>') +
       (base ? '<p class="small muted" style="margin:0">' + esc(base) + '</p>' : '') +
       '<p class="small" style="margin:0"><a href="https://openskimap.org/?obj=' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">piste map</a>' +

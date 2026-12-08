@@ -47,3 +47,7 @@ input:focus,select:focus,button:focus{outline:3px solid var(--lime);outline-offs
 .foot strong{color:var(--paper)}
 .tag{font-family:'Permanent Marker',cursive;color:var(--lime);font-size:30px;transform:rotate(-3deg);display:inline-block}
 [hidden]{display:none!important}
+.now{font-size:14px;line-height:1.4}.now b{font-family:Anton,sans-serif;font-weight:400;letter-spacing:1px;margin-right:6px}
+.outlook{font-family:Anton,sans-serif;font-size:22px;padding:6px 12px;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.outlook span{font-family:'Special Elite',monospace;font-size:12px}
+.o-pow{background:var(--lime)}.o-soft{background:var(--yel)}.o-rain{background:var(--pink)}.o-wind{background:var(--pink)}.o-firm{background:var(--paper)}
