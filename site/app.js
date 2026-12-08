@@ -69,6 +69,8 @@
 
   Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; })]).then(function (res) {
     state.resorts = res[0].resorts || [];
+    var names = (typeof Intl !== 'undefined' && Intl.DisplayNames) ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
+    state.resorts.forEach(function (r) { if (!r.country && r.cc && names) { try { r.country = names.of(r.cc); } catch (e) {} } });
     state.weather = res[1].weather || {};
     if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · estimate at summit altitude';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();

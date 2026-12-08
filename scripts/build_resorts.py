@@ -36,6 +36,8 @@ def main():
     req = urllib.request.Request(URL, headers={"User-Agent": UA})
     with urllib.request.urlopen(req, timeout=300) as r:
         dati = json.load(r)
+    primo = (dati.get("features") or [{}])[0].get("properties") or {}
+    print("campi:", sorted(primo.keys()), "| location:", json.dumps(primo.get("location") or primo.get("places"))[:400])
     stazioni = []
     for f in dati.get("features", []):
         p = f.get("properties") or {}
@@ -47,7 +49,9 @@ def main():
         c = centro(f.get("geometry"))
         if not nome or not c or not (LON_MIN <= c[0] <= LON_MAX and LAT_MIN <= c[1] <= LAT_MAX):
             continue
-        loc = p.get("location") or {}
+        loc = p.get("location") or ((p.get("places") or [{}])[0]) or {}
+        if not isinstance(loc, dict):
+            loc = {}
         en = ((loc.get("localized") or {}).get("en") or {})
         st = p.get("statistics") or {}
         diff = ((((st.get("runs") or {}).get("byActivity") or {}).get("downhill") or {}).get("byDifficulty") or {})
