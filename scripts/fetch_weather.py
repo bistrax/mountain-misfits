@@ -5,20 +5,39 @@ Regole MET rispettate: User-Agent che identifica il sito, al massimo 10 richiest
 e il workflow gira ogni 3 ore (cache minima richiesta fuori dai paesi nordici).
 Uscita: site/data/weather.json
 """
-import json, os, time, urllib.request, urllib.error
+import json, os, threading, time, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 BASE = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
 UA = "MountainMisfits/1.0 github.com/bistrax/mountain-misfits"
 DIR = os.path.join(os.path.dirname(__file__), "..", "site", "data")
-LIMITE = int(os.environ.get("WEATHER_MAX_RESORTS", "300"))  # le più grandi per km di piste
+LIMITE = int(os.environ.get("WEATHER_MAX_RESORTS", "0"))  # 0 = tutte le stazioni
+RITMO = 8.0  # richieste al secondo in totale, sotto il limite di MET Norway
+_lock = threading.Lock()
+_prossima = [0.0]
+
+
+def aspetta_turno():
+    with _lock:
+        ora = time.monotonic()
+        t = max(ora, _prossima[0])
+        _prossima[0] = t + 1.0 / RITMO
+    time.sleep(max(0.0, t - time.monotonic()))
 
 
 def previsione(lat, lon, quota):
     url = f"{BASE}?lat={lat:.4f}&lon={lon:.4f}" + (f"&altitude={int(quota)}" if quota is not None else "")
-    req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    for tentativo in range(3):
+        aspetta_turno()
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": UA})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 500, 502, 503, 504) or tentativo == 2:
+                raise
+            time.sleep(5 * (tentativo + 1))
 
 
 def adesso(dati):
@@ -73,22 +92,28 @@ def riassunto(dati):
     return out[:3]
 
 
+def una(s):
+    voce = {}
+    for nome, quota in (("top", s.get("maxEl")), ("base", s.get("minEl"))):
+        try:
+            dati = previsione(s["lat"], s["lon"], quota)
+            voce[nome] = riassunto(dati)
+            voce[nome + "Now"] = adesso(dati)
+        except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
+            print("errore", s["name"], nome, e)
+    return str(s["id"]), voce
+
+
 def main():
     with open(os.path.join(DIR, "resorts.json"), encoding="utf-8") as fh:
-        resorts = json.load(fh)["resorts"][:LIMITE]
+        resorts = json.load(fh)["resorts"]
+    if LIMITE:
+        resorts = resorts[:LIMITE]
     meteo = {}
-    for s in resorts:
-        voce = {}
-        for nome, quota in (("top", s.get("maxEl")), ("base", s.get("minEl"))):
-            try:
-                dati = previsione(s["lat"], s["lon"], quota)
-                voce[nome] = riassunto(dati)
-                voce[nome + "Now"] = adesso(dati)
-            except (urllib.error.URLError, TimeoutError, ValueError) as e:
-                print("errore", s["name"], nome, e)
-            time.sleep(0.15)
-        if voce:
-            meteo[str(s["id"])] = voce
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        for rid, voce in ex.map(una, resorts):
+            if voce:
+                meteo[rid] = voce
     with open(os.path.join(DIR, "weather.json"), "w", encoding="utf-8") as fh:
         json.dump({"source": "MET Norway (CC BY 4.0)", "updated": datetime.now(timezone.utc).isoformat(timespec="minutes"), "weather": meteo}, fh, separators=(",", ":"))
     print(f"meteo per {len(meteo)} stazioni")
