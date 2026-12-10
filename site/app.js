@@ -3,7 +3,7 @@
   var KIND = ['novice', 'easy', 'intermediate', 'advanced', 'expert', 'freeride', 'other'];
   var LABEL = { novice: 'green', easy: 'blue', intermediate: 'red', advanced: 'black', expert: 'expert', freeride: 'freeride', other: 'other' };
   var PAGE = 48;
-  var state = { resorts: [], weather: {}, photos: {}, shown: PAGE };
+  var state = { resorts: [], weather: {}, photos: {}, lifts: {}, shown: PAGE };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -44,6 +44,30 @@
     if (snow2 >= 2) return ['LIGHT FRESH SNOW', 'o-pow'];
     return ['STABLE · NO NEW SNOW', 'o-firm'];
   }
+  function liftsOpen(r) {
+    var l = state.lifts[String(r.id)];
+    return (l && l.status === 'open' && l.liftsOpen != null) ? l.liftsOpen : -1;
+  }
+  function when(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    return isNaN(d) ? '' : d.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  }
+  function live(r) {
+    var l = state.lifts[String(r.id)];
+    if (!l) return '<div class="live none">LIFTS &amp; RUNS: NO LIVE REPORT<span>check the official site</span></div>';
+    var cells = [];
+    if (l.liftsOpen != null && l.liftsTotal) cells.push('<div><b>' + l.liftsOpen + '<small>/' + l.liftsTotal + '</small></b>lifts open</div>');
+    if (l.runsOpen != null && l.runsTotal) cells.push('<div><b>' + l.runsOpen + '<small>/' + l.runsTotal + '</small></b>runs open</div>');
+    if (l.kmOpen != null && l.kmTotal) cells.push('<div><b>' + Math.round(l.kmOpen) + '<small>/' + Math.round(l.kmTotal) + '</small></b>km open</div>');
+    var head = l.status === 'open' ? 'OPEN TODAY' : (l.status === 'closed' ? 'CLOSED' : 'NO REPORT TODAY');
+    var src = (l.src || []).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>'; }).join(', ');
+    var note = 'report' + (l.lr && l.lr !== r.name ? ' for ' + esc(l.lr) : '') + (l.checked ? ', ' + esc(when(l.checked)) : '') +
+      ' · via <a href="https://liftradar.eu" target="_blank" rel="noopener">LiftRadar</a>' + (src ? ' from ' + src : '');
+    return '<div class="live ' + (l.status === 'open' ? 'open' : 'shut') + '"><p class="lh">' + head + '</p>' +
+      (cells.length && l.status !== 'no_report' ? '<div class="lc">' + cells.join('') + '</div>' : '') +
+      '<p class="ln">' + note + '</p></div>';
+  }
   function card(r) {
     var w = state.weather[String(r.id)] || {};
     var total = r.totalKm || 0;
@@ -65,6 +89,7 @@
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="facts"><span>⛰ ' + el + '</span><span title="length of the runs drawn on OpenStreetMap: often lower than what the resort advertises">' + total + ' km mapped*</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
+      live(r) +
       (ol ? '<div class="outlook ' + ol[1] + '">' + ol[0] + '<span>snow outlook · estimate</span></div>' : '') +
       nowHtml +
       (top ? '<p class="small muted" style="margin:0">summit forecast</p><div class="days">' + top + '</div>' : '<p class="small muted">forecast coming soon</p>') +
@@ -79,6 +104,7 @@
     });
     var by = {
       km: function (a, b) { return b.totalKm - a.totalKm; },
+      lifts: function (a, b) { return liftsOpen(b) - liftsOpen(a); },
       snow: function (a, b) { return snow72(b) - snow72(a); },
       top: function (a, b) { return (b.maxEl || 0) - (a.maxEl || 0); },
       name: function (a, b) { return a.name.localeCompare(b.name); }
@@ -100,12 +126,13 @@
   }
   function load(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 
-  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; }), load('data/photos.json').catch(function () { return { photos: {} }; })]).then(function (res) {
+  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; }), load('data/photos.json').catch(function () { return { photos: {} }; }), load('data/lifts.json').catch(function () { return { lifts: {} }; })]).then(function (res) {
     state.resorts = res[0].resorts || [];
     var names = (typeof Intl !== 'undefined' && Intl.DisplayNames) ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
     state.resorts.forEach(function (r) { if (!r.country && r.cc && names) { try { r.country = names.of(r.cc); } catch (e) {} } });
     state.weather = res[1].weather || {};
     state.photos = res[2].photos || {};
+    state.lifts = res[3].lifts || {};
     if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · estimate at summit altitude';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();
     $('country').innerHTML = '<option value="">all</option>' + countries.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
