@@ -62,11 +62,16 @@
     if (l.kmOpen != null && l.kmTotal) cells.push('<div><b>' + Math.round(l.kmOpen) + '<small>/' + Math.round(l.kmTotal) + '</small></b>km open</div>');
     var head = l.status === 'open' ? 'OPEN TODAY' : (l.status === 'closed' ? 'CLOSED' : 'NO REPORT TODAY');
     var src = (l.src || []).map(function (x) { return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.name) + '</a>'; }).join(', ');
-    var note = 'report' + (l.lr && l.lr !== r.name ? ' for ' + esc(l.lr) : '') + (l.checked ? ', ' + esc(when(l.checked)) : '') +
+    var note = 'report' + (l.lr && l.lr !== r.name && l.lr !== nice(r.name) ? ' for ' + esc(l.lr) : '') + (l.checked ? ', ' + esc(when(l.checked)) : '') +
       ' · via <a href="https://liftradar.eu" target="_blank" rel="noopener">LiftRadar</a>' + (src ? ' from ' + src : '');
     return '<div class="live ' + (l.status === 'open' ? 'open' : 'shut') + '"><p class="lh">' + head + '</p>' +
       (cells.length && l.status !== 'no_report' ? '<div class="lc">' + cells.join('') + '</div>' : '') +
       '<p class="ln">' + note + '</p></div>';
+  }
+  function nice(n) {
+    var parts = String(n || '').split(/\s*,\s*/);
+    var latin = parts.filter(function (x) { return /[A-Za-z]/.test(x) && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(x); });
+    return latin.length ? latin[0] : parts[0];
   }
   function card(r) {
     var w = state.weather[String(r.id)] || {};
@@ -85,7 +90,7 @@
     var ph = state.photos[String(r.id)];
     var photo = ph ? '<figure class="photo"><img src="' + esc(ph.src) + '" alt="' + esc(r.name) + '" loading="lazy" referrerpolicy="no-referrer">' +
       '<figcaption><a href="' + esc(ph.page) + '" target="_blank" rel="noopener">photo: ' + esc(ph.author) + ' · ' + esc(ph.license) + ' · Wikimedia Commons</a></figcaption></figure>' : '';
-    return '<article class="card">' + photo + '<h3>' + esc(r.name) + '</h3>' +
+    return '<article class="card">' + photo + '<h3>' + esc(nice(r.name)) + '</h3>' +
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="facts"><span>⛰ ' + el + '</span><span title="length of the runs drawn on OpenStreetMap: often lower than what the resort advertises">' + total + ' km mapped*</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
