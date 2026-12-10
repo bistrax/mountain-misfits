@@ -1,6 +1,6 @@
-# Mountain Misfits · Snow Map Europe
+# Mountain Misfits · Snow Map World
 
-Pagina con tutte le stazioni sciistiche europee, le loro piste e la neve prevista nei prossimi 3 giorni.
+Pagina con tutte le stazioni sciistiche del mondo, le loro piste e la neve prevista nei prossimi 3 giorni.
 Sito statico su GitHub Pages, aggiornato da solo con GitHub Actions. Costo: zero.
 
 ## Da dove vengono i dati
@@ -18,8 +18,8 @@ Sito statico su GitHub Pages, aggiornato da solo con GitHub Actions. Costo: zero
 
 `.github/workflows/update.yml`:
 - ogni lunedì `scripts/build_resorts.py` riscarica le stazioni e salva `site/data/resorts.json` nel repository;
-- ogni 3 ore `scripts/fetch_weather.py` e `scripts/fetch_lifts.py` scaricano il meteo delle 300 stazioni più grandi
-  (variabile `WEATHER_MAX_RESORTS`) e gli impianti aperti, poi ripubblicano il sito.
+- ogni 3 ore `scripts/fetch_weather.py` e `scripts/fetch_lifts.py` scaricano il meteo di tutte le stazioni
+  (variabile `WEATHER_MAX_RESORTS` per limitarle alle più grandi) e gli impianti aperti, poi ripubblicano il sito.
 
 ## Da fare una volta (Luca)
 

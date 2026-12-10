@@ -40,7 +40,7 @@ def main():
     # stazioni senza voce collegata: cerco le voci "stazione sciistica" con foto vicine e con il nome compatibile
     sparql = """SELECT ?item ?label ?img ?coord WHERE {
       ?item wdt:P31 wd:Q130003; wdt:P18 ?img; wdt:P625 ?coord; rdfs:label ?label.
-      FILTER(LANG(?label) IN ("en","de","fr","it","es","sl","cs","pl","sk","nb","sv","fi"))
+      FILTER(LANG(?label) IN ("en","de","fr","it","es","sl","cs","pl","sk","nb","sv","fi","ja","zh","ko","ru","bg","ro","tr","pt","nl"))
     }"""
     d = get("https://query.wikidata.org/sparql", {"query": sparql}, attesa=180)
     cand = {}
@@ -48,12 +48,10 @@ def main():
         m = re.match(r"Point\(([-0-9.e]+) ([-0-9.e]+)\)", b["coord"]["value"])
         if not m:
             continue
-        if not (-25 <= float(m.group(1)) <= 60 and 34 <= float(m.group(2)) <= 72):
-            continue
         qid = b["item"]["value"].rsplit("/", 1)[1]
         c = cand.setdefault(qid, {"lon": float(m.group(1)), "lat": float(m.group(2)), "img": b["img"]["value"], "names": set()})
         c["names"].add(b["label"]["value"])
-    print(len(cand), "voci di stazioni sciistiche europee con foto")
+    print(len(cand), "voci di stazioni sciistiche con foto")
 
     def parole(t):
         return {w for w in re.findall(r"\w{4,}", t.lower()) if w not in {"ski", "skigebiet", "station", "resort", "area", "domaine", "skiable", "skiarena", "lifts"}}

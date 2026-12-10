@@ -1,4 +1,4 @@
-"""Scarica le stazioni sciistiche da OpenSkiMap e tiene solo quelle europee con piste da discesa.
+"""Scarica le stazioni sciistiche da OpenSkiMap e tiene quelle di tutto il mondo con piste da discesa.
 
 Uscita: site/data/resorts.json
 Dati: OpenSkiMap / OpenStreetMap, licenza ODbL (attribuzione obbligatoria, vedi il piè di pagina del sito).
@@ -8,8 +8,8 @@ import json, math, os, sys, urllib.request
 URL = os.environ.get("OPENSKIMAP_URL", "https://tiles.openskimap.org/geojson/ski_areas.geojson")
 OUT = os.path.join(os.path.dirname(__file__), "..", "site", "data", "resorts.json")
 UA = "MountainMisfits/1.0 (github.com/bistrax/mountain-misfits)"
-# Europa geografica, Islanda compresa, Russia europea fino agli Urali
-LON_MIN, LON_MAX, LAT_MIN, LAT_MAX = -25.0, 60.0, 34.0, 72.0
+# tutto il mondo; per tornare a una zona sola: RESORTS_BBOX="lon_min,lon_max,lat_min,lat_max" (Europa: -25,60,34,72)
+LON_MIN, LON_MAX, LAT_MIN, LAT_MAX = [float(x) for x in os.environ.get("RESORTS_BBOX", "-180,180,-90,90").split(",")]
 
 
 def centro(geom):
@@ -79,7 +79,7 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump({"source": "OpenSkiMap / OpenStreetMap (ODbL)", "count": len(stazioni), "resorts": stazioni}, fh, ensure_ascii=False, separators=(",", ":"))
-    print(f"{len(stazioni)} stazioni europee salvate")
+    print(f"{len(stazioni)} stazioni salvate")
 
 
 if __name__ == "__main__":

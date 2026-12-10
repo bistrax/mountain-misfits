@@ -1,4 +1,4 @@
-"""Previsioni per le stazioni europee da MET Norway (Locationforecast 2.0, licenza CC BY 4.0).
+"""Previsioni per le stazioni sciistiche di tutto il mondo da MET Norway (Locationforecast 2.0, licenza CC BY 4.0).
 
 Per ogni stazione chiede due punti: la cima (quota massima) e la base (quota minima).
 Regole MET rispettate: User-Agent che identifica il sito, al massimo 10 richieste al secondo,
