@@ -3,13 +3,46 @@
 Uscita: site/data/resorts.json
 Dati: OpenSkiMap / OpenStreetMap, licenza ODbL (attribuzione obbligatoria, vedi il piè di pagina del sito).
 """
-import json, math, os, sys, urllib.request
+import json, math, os, re, sys, urllib.request
 
 URL = os.environ.get("OPENSKIMAP_URL", "https://tiles.openskimap.org/geojson/ski_areas.geojson")
 OUT = os.path.join(os.path.dirname(__file__), "..", "site", "data", "resorts.json")
 UA = "MountainMisfits/1.0 (github.com/bistrax/mountain-misfits)"
 # tutto il mondo; per tornare a una zona sola: RESORTS_BBOX="lon_min,lon_max,lat_min,lat_max" (Europa: -25,60,34,72)
 LON_MIN, LON_MAX, LAT_MIN, LAT_MAX = [float(x) for x in os.environ.get("RESORTS_BBOX", "-180,180,-90,90").split(",")]
+
+
+# Stazioni di confine che OpenSkiMap assegna al paese vicino: nome -> (paese, sigla, regione).
+# Controllate il 10 dicembre 2026 con LiftRadar e con il sito della stazione.
+CORREZIONI = {
+    "Kaunertaler Gletscher": ("Austria", "AT", "Tyrol"),
+    "Nassfeld, Mokrine": ("Austria", "AT", "Carinthia"),
+    "Hochficht-Böhmerwald": ("Austria", "AT", "Upper Austria"),
+    "Zinkenlifte – Dürrnberg (Hallein)": ("Austria", "AT", "Salzburg"),
+    "Avoriaz": ("France", "FR", "Haute-Savoie"),
+    "Les Rousses": ("France", "FR", "Jura"),
+    "Claviere": ("Italy", "IT", "Turin"),
+    "Riksgränsen": ("Sweden", "SE", "Norrbotten"),
+    "Skiresort Černá Hora-Pec": ("Czechia", "CZ", "Hradec Králové"),
+    "Skiareál Špindlerův Mlýn - Medvědín": ("Czechia", "CZ", "Hradec Králové"),
+    "Deštné v Orlických horách": ("Czechia", "CZ", "Hradec Králové"),
+    "Zadní Telnice": ("Czechia", "CZ", "Ústecký"),
+    "Kohútka": ("Czechia", "CZ", "Zlín"),
+    "Soszów": ("Poland", "PL", "Silesian Voivodeship"),
+    "Stożek": ("Poland", "PL", "Silesian Voivodeship"),
+    "Macesnovc Rateče": ("Slovenia", "SI", "Upper Carniola"),
+}
+DOMINI = "at it ch de fr cz pl sk si se no fi es ad ro bg hr hu rs li gr".split()
+
+
+def correggi_paesi(stazioni):
+    """Applica le correzioni e segnala nel registro i casi nuovi: sito con dominio di un altro paese."""
+    for s in stazioni:
+        if s["name"] in CORREZIONI:
+            s["country"], s["cc"], s["region"] = CORREZIONI[s["name"]]
+        m = re.match(r"https?://[^/]*\.([a-z]{2})(?:[/:]|$)", s.get("website") or "")
+        if m and m[1] in DOMINI and m[1].upper() != s["cc"]:
+            print("paese da controllare:", s["name"], s["cc"], s["website"])
 
 
 def centro(geom):
@@ -75,6 +108,7 @@ def main():
             "website": (p.get("websites") or [None])[0],
             "wikidata": p.get("wikidataID") or None,
         })
+    correggi_paesi(stazioni)
     stazioni.sort(key=lambda s: -s["totalKm"])
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
