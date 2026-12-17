@@ -31,6 +31,8 @@ CORREZIONI = {
     "Soszów": ("Poland", "PL", "Silesian Voivodeship"),
     "Stożek": ("Poland", "PL", "Silesian Voivodeship"),
     "Macesnovc Rateče": ("Slovenia", "SI", "Upper Carniola"),
+    "Sella Nevea - Kanin, Sella Nevea - Canin, Kanin - Sella Nevea": ("Italy", "IT", "Udine"),
+    "Norefjell": ("Norway", "NO", "Buskerud"),
 }
 DOMINI = "at it ch de fr cz pl sk si se no fi es ad ro bg hr hu rs li gr".split()
 
