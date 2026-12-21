@@ -38,14 +38,16 @@ jobs:
           git pull --rebase
           git push
 
-      - name: Meteo da MET Norway e impianti aperti da LiftRadar (solo aggiornamenti programmati o manuali)
+      - name: Paesi da OpenStreetMap, meteo da MET Norway e impianti aperti da LiftRadar (solo aggiornamenti programmati o manuali)
         if: github.event_name != 'push' || hashFiles('site/data/weather.json') == '' || hashFiles('site/data/lifts.json') == ''
         run: |
+          TOWNS_MINUTES=8 python scripts/find_towns.py || true
           python scripts/fetch_weather.py
           python scripts/fetch_lifts.py
           git config user.name "mountain-misfits-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -f site/data/weather.json
+          [ -f site/data/towns.json ] && git add -f site/data/towns.json
           [ -f site/data/lifts.json ] && git add -f site/data/lifts.json
           git diff --cached --quiet || git commit -m "Aggiorna il meteo"
           git pull --rebase
