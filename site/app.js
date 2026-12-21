@@ -35,11 +35,26 @@
     if (n.stale) return '<div class="now"><b>' + esc(label) + '</b> no recent data</div>';
     if (n.t == null) return '';
     var parts = [Math.round(n.t) + '°C'];
+    var fl = feels(n.t, n.wind);
+    if (fl != null && fl <= Math.round(n.t) - 2) parts[0] += ' (feels like ' + fl + '°C with the wind)';
     if (n.rh != null) parts.push('humidity ' + Math.round(n.rh) + '%');
     if (n.wind != null) parts.push('wind ' + n.wind + ' km/h');
     if (n.sky) parts.push(SKY[n.sky] || n.sky);
     var at = n.time ? ' <span class="muted">' + esc(new Date(n.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) + '</span>' : '';
     return '<div class="now"><b>' + esc(label) + '</b>' + at + ' ' + esc(parts.join(' · ')) + '</div>';
+  }
+  // wind chill (Environment Canada / US NWS formula), valid at 10 °C or below with wind above 4.8 km/h
+  function feels(t, wind) {
+    if (t == null || wind == null || t > 10 || wind <= 4.8) return null;
+    var v = Math.pow(wind, 0.16);
+    return Math.round(13.12 + 0.6215 * t - 11.37 * v + 0.3965 * t * v);
+  }
+  // halfway up the runs: MET Norway corrects temperature for altitude with a fixed rate,
+  // so the value in between is the straight line between summit and bottom of the runs
+  function between(a, b, ta, tb, tm) {
+    if (!a || !b || a.stale || b.stale || a.t == null || b.t == null) return null;
+    var k = (ta === tb) ? 0.5 : (tm - tb) / (ta - tb);
+    return { t: b.t + k * (a.t - b.t), rh: a.rh, wind: a.wind, sky: a.sky, time: a.time };
   }
   function m(a) { return a == null ? '' : ' ' + a + ' m'; }
   function outlook(w) {
@@ -102,9 +117,13 @@
     var townLabel = w.town ? (w.townName ? nice(w.townName) : 'village') + m(alt.town) : '';
     var base = [today(w.town, townLabel), today(w.base, 'bottom of the runs' + m(baseAlt))].filter(Boolean).join(' · ');
     var ol = outlook(w);
-    var nowHtml = now(w.topH ? nowFrom(w.topH) : w.topNow, 'summit' + m(topAlt)) +
-      (w.town ? now(nowFrom(w.townH), townLabel) : '') +
-      now(w.baseH ? nowFrom(w.baseH) : w.baseNow, 'bottom of the runs' + m(baseAlt));
+    var topNow = w.topH ? nowFrom(w.topH) : w.topNow, baseNow = w.baseH ? nowFrom(w.baseH) : w.baseNow;
+    var midAlt = (topAlt != null && baseAlt != null && topAlt - baseAlt >= 300) ? Math.round((topAlt + baseAlt) / 20) * 10 : null;
+    var nowHtml = '<p class="small muted" style="margin:0">on the slopes now</p>' +
+      now(topNow, 'summit' + m(topAlt)) +
+      (midAlt != null ? now(between(topNow, baseNow, topAlt, baseAlt, midAlt), 'mid-slope' + m(midAlt)) : '') +
+      now(baseNow, 'bottom of the runs' + m(baseAlt)) +
+      (w.town ? '<p class="small muted" style="margin:0">in the village</p>' + now(nowFrom(w.townH), townLabel) : '');
     var ph = state.photos[String(r.id)];
     var photo = ph ? '<figure class="photo"><img src="' + esc(ph.src) + '" alt="' + esc(r.name) + '" loading="lazy" referrerpolicy="no-referrer">' +
       '<figcaption><a href="' + esc(ph.page) + '" target="_blank" rel="noopener">photo: ' + esc(ph.author) + ' · ' + esc(ph.license) + ' · Wikimedia Commons</a></figcaption></figure>' : '';
