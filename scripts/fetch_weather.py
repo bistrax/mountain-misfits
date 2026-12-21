@@ -1,13 +1,17 @@
 """Previsioni per le stazioni sciistiche di tutto il mondo da MET Norway (Locationforecast 2.0, licenza CC BY 4.0).
 
-Per ogni stazione chiede due punti: la cima (quota massima) e la base (quota minima).
+Per ogni stazione chiede tre punti: la cima (quota massima), la base delle piste (quota minima)
+e il paese (towns.json, alla quota del modello del terreno di MET Norway, scartato se non credibile).
+Per il dato "adesso" salva le prossime ORE ore: è la pagina a scegliere l'ora giusta quando la apri,
+così il valore non resta fermo all'ora dell'ultimo aggiornamento (che GitHub a volte fa partire in ritardo).
+I giorni sono quelli dell'ora locale della stazione (fuso stimato dalla longitudine), non quelli UTC.
 Regole MET rispettate: User-Agent che identifica il sito, al massimo 10 richieste al secondo,
 e il workflow gira ogni 3 ore (cache minima richiesta fuori dai paesi nordici).
 Uscita: site/data/weather.json
 """
 import json, os, threading, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 BASE = "https://api.met.no/weatherapi/locationforecast/2.0/compact"
 UA = "MountainMisfits/1.0 github.com/bistrax/mountain-misfits"
@@ -40,28 +44,37 @@ def previsione(lat, lon, quota):
             time.sleep(5 * (tentativo + 1))
 
 
-def adesso(dati):
-    """Le condizioni della prima ora disponibile: temperatura, umidità, vento, cielo."""
-    ts = (dati.get("properties") or {}).get("timeseries", [])
+ORE = int(os.environ.get("WEATHER_HOURS", "10"))  # ore salvate ora per ora: coprono il ritardo degli aggiornamenti
+
+
+def ore(dati):
+    """Le prossime ORE ore, una per una: temperatura, umidità, vento, cielo. La pagina mostra l'ora attuale."""
+    ts = (dati.get("properties") or {}).get("timeseries", [])[:ORE]
     if not ts:
         return None
-    d = ts[0].get("data", {})
-    det = d.get("instant", {}).get("details", {})
-    sym = (((d.get("next_1_hours") or d.get("next_6_hours") or {}).get("summary") or {}).get("symbol_code") or "")
-    return {
-        "t": det.get("air_temperature"),
-        "rh": det.get("relative_humidity"),
-        "wind": round(det.get("wind_speed", 0) * 3.6) if det.get("wind_speed") is not None else None,
-        "sky": sym.split("_")[0],
-        "time": ts[0].get("time"),
-    }
+    out = {"t0": ts[0].get("time"), "t": [], "rh": [], "w": [], "sky": []}
+    for x in ts:
+        d = x.get("data", {})
+        det = d.get("instant", {}).get("details", {})
+        sym = (((d.get("next_1_hours") or d.get("next_6_hours") or {}).get("summary") or {}).get("symbol_code") or "")
+        t, rh, w = det.get("air_temperature"), det.get("relative_humidity"), det.get("wind_speed")
+        out["t"].append(round(t, 1) if t is not None else None)
+        out["rh"].append(round(rh) if rh is not None else None)
+        out["w"].append(round(w * 3.6) if w is not None else None)
+        out["sky"].append(sym.split("_")[0])
+    return out
 
 
-def riassunto(dati):
-    """Per i prossimi 3 giorni: minima e massima, pioggia/neve in mm e neve stimata in cm."""
+def quota(dati):
+    c = (dati.get("geometry") or {}).get("coordinates") or []
+    return round(c[2]) if len(c) > 2 and c[2] is not None else None
+
+
+def riassunto(dati, fuso=0):
+    """Per i prossimi 3 giorni (ora locale): minima e massima, pioggia/neve in mm e neve stimata in cm."""
     giorni = {}
     for t in (dati.get("properties") or {}).get("timeseries", []):
-        ora = t["time"][:10]
+        ora = (datetime.fromisoformat(t["time"].replace("Z", "+00:00")) + timedelta(hours=fuso)).date().isoformat()
         d = t.get("data", {})
         temp = d.get("instant", {}).get("details", {}).get("air_temperature")
         prec = ((d.get("next_1_hours") or {}).get("details") or {}).get("precipitation_amount")
@@ -86,21 +99,36 @@ def riassunto(dati):
         g = giorni[giorno]
         if g["hours"] == 0:
             continue
-        out.append({"date": giorno, "tmin": g["tmin"], "tmax": g["tmax"], "mm": round(g["mm"], 1),
+        out.append({"date": giorno, "tmin": round(g["tmin"], 1) if g["tmin"] is not None else None, "tmax": round(g["tmax"], 1) if g["tmax"] is not None else None, "mm": round(g["mm"], 1),
                     "snowCm": round(g["snowCm"]), "rainMm": round(g["rainMm"], 1),
                     "rh": round(sum(g["rh"]) / len(g["rh"])) if g["rh"] else None, "windMax": round(g["wind"])})
     return out[:3]
 
 
-def una(s):
-    voce = {}
-    for nome, quota in (("top", s.get("maxEl")), ("base", s.get("minEl"))):
+def una(s, paese=None):
+    voce, alt = {}, {}
+    fuso = round(s["lon"] / 15)  # fuso orario stimato: basta per dividere i giorni
+    punti = [("top", s["lat"], s["lon"], s.get("maxEl")), ("base", s["lat"], s["lon"], s.get("minEl"))]
+    if paese:
+        punti.append(("town", paese["lat"], paese["lon"], None))  # quota del terreno secondo MET Norway
+    for nome, lat, lon, q in punti:
         try:
-            dati = previsione(s["lat"], s["lon"], quota)
-            voce[nome] = riassunto(dati)
-            voce[nome + "Now"] = adesso(dati)
+            dati = previsione(lat, lon, q)
+            a = q if q is not None else quota(dati)
+            if nome == "town":
+                basso = (s.get("minEl") or -1000) - 300
+                alto = s.get("maxEl") or 9000
+                if a is None or not (basso <= a <= alto):
+                    print("paese scartato", s["name"], paese["name"], a)
+                    continue
+                voce["townName"] = paese["name"]
+            voce[nome] = riassunto(dati, fuso)
+            voce[nome + "H"] = ore(dati)
+            alt[nome] = a
         except (urllib.error.URLError, TimeoutError, ValueError, OSError) as e:
             print("errore", s["name"], nome, e)
+    if alt:
+        voce["alt"] = alt
     return str(s["id"]), voce
 
 
@@ -109,9 +137,14 @@ def main():
         resorts = json.load(fh)["resorts"]
     if LIMITE:
         resorts = resorts[:LIMITE]
+    paesi = {}
+    p = os.path.join(DIR, "towns.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as fh:
+            paesi = json.load(fh).get("towns", {})
     meteo = {}
     with ThreadPoolExecutor(max_workers=8) as ex:
-        for rid, voce in ex.map(una, resorts):
+        for rid, voce in ex.map(lambda s: una(s, paesi.get(str(s["id"]))), resorts):
             if voce:
                 meteo[rid] = voce
     with open(os.path.join(DIR, "weather.json"), "w", encoding="utf-8") as fh:

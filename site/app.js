@@ -22,14 +22,26 @@
     lightsnow: 'light snow', snow: 'snowing', heavysnow: 'heavy snow', lightsnowshowers: 'snow showers', snowshowers: 'snow showers', heavysnowshowers: 'heavy snow showers',
     lightrain: 'light rain', rain: 'rain', heavyrain: 'heavy rain', lightrainshowers: 'rain showers', rainshowers: 'rain showers', heavyrainshowers: 'heavy rain showers',
     lightsleet: 'light sleet', sleet: 'sleet', heavysleet: 'heavy sleet', sleetshowers: 'sleet showers', lightsleetshowers: 'sleet showers' };
+  // the hour that is "now" for whoever opens the page, from the hourly values saved at the last update
+  function nowFrom(h) {
+    if (!h || !h.t0 || !h.t || !h.t.length) return null;
+    var i = Math.floor((Date.now() - new Date(h.t0).getTime()) / 3600000);
+    if (isNaN(i) || i < 0) i = 0;
+    if (i >= h.t.length) return { stale: true };
+    return { t: h.t[i], rh: h.rh[i], wind: h.w[i], sky: h.sky[i], time: new Date(new Date(h.t0).getTime() + i * 3600000) };
+  }
   function now(n, label) {
-    if (!n || n.t == null) return '';
+    if (!n) return '';
+    if (n.stale) return '<div class="now"><b>' + esc(label) + '</b> no recent data</div>';
+    if (n.t == null) return '';
     var parts = [Math.round(n.t) + '°C'];
     if (n.rh != null) parts.push('humidity ' + Math.round(n.rh) + '%');
     if (n.wind != null) parts.push('wind ' + n.wind + ' km/h');
     if (n.sky) parts.push(SKY[n.sky] || n.sky);
-    return '<div class="now"><b>' + label + '</b> ' + esc(parts.join(' · ')) + '</div>';
+    var at = n.time ? ' <span class="muted">' + esc(new Date(n.time).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })) + '</span>' : '';
+    return '<div class="now"><b>' + esc(label) + '</b>' + at + ' ' + esc(parts.join(' · ')) + '</div>';
   }
+  function m(a) { return a == null ? '' : ' ' + a + ' m'; }
   function outlook(w) {
     var t = w.top || [], b = w.base || [];
     if (!t.length) return null;
@@ -84,9 +96,15 @@
     }).join('');
     var el = (r.minEl != null && r.maxEl != null) ? r.minEl + '–' + r.maxEl + ' m' : 'altitude n/a';
     var top = (w.top || []).map(day).join('');
-    var base = (w.base && w.base[0] && w.base[0].tmin != null) ? 'base today ' + Math.round(w.base[0].tmin) + '° / ' + Math.round(w.base[0].tmax) + '°' : '';
+    var alt = w.alt || {};
+    var topAlt = alt.top != null ? alt.top : r.maxEl, baseAlt = alt.base != null ? alt.base : r.minEl;
+    function today(d, label) { return (d && d[0] && d[0].tmin != null) ? label + ' today ' + Math.round(d[0].tmin) + '° / ' + Math.round(d[0].tmax) + '°' : ''; }
+    var townLabel = w.town ? (w.townName ? nice(w.townName) : 'village') + m(alt.town) : '';
+    var base = [today(w.town, townLabel), today(w.base, 'bottom of the runs' + m(baseAlt))].filter(Boolean).join(' · ');
     var ol = outlook(w);
-    var nowHtml = now(w.topNow, 'summit now') + now(w.baseNow, 'base now');
+    var nowHtml = now(w.topH ? nowFrom(w.topH) : w.topNow, 'summit' + m(topAlt)) +
+      (w.town ? now(nowFrom(w.townH), townLabel) : '') +
+      now(w.baseH ? nowFrom(w.baseH) : w.baseNow, 'bottom of the runs' + m(baseAlt));
     var ph = state.photos[String(r.id)];
     var photo = ph ? '<figure class="photo"><img src="' + esc(ph.src) + '" alt="' + esc(r.name) + '" loading="lazy" referrerpolicy="no-referrer">' +
       '<figcaption><a href="' + esc(ph.page) + '" target="_blank" rel="noopener">photo: ' + esc(ph.author) + ' · ' + esc(ph.license) + ' · Wikimedia Commons</a></figcaption></figure>' : '';
@@ -97,7 +115,7 @@
       live(r) +
       (ol ? '<div class="outlook ' + ol[1] + '">' + ol[0] + '<span>snow outlook · estimate</span></div>' : '') +
       nowHtml +
-      (top ? '<p class="small muted" style="margin:0">summit forecast</p><div class="days">' + top + '</div>' : '<p class="small muted">forecast coming soon</p>') +
+      (top ? '<p class="small muted" style="margin:0">summit forecast' + esc(m(topAlt)) + '</p><div class="days">' + top + '</div>' : '<p class="small muted">forecast coming soon</p>') +
       (base ? '<p class="small muted" style="margin:0">' + esc(base) + '</p>' : '') +
       '<p class="small" style="margin:0"><a href="https://openskimap.org/?obj=' + encodeURIComponent(r.id) + '" target="_blank" rel="noopener">piste map</a>' +
       (r.website ? ' · <a href="' + esc(r.website) + '" target="_blank" rel="noopener">official site</a>' : '') + '</p></article>';
@@ -138,7 +156,7 @@
     state.weather = res[1].weather || {};
     state.photos = res[2].photos || {};
     state.lifts = res[3].lifts || {};
-    if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · estimate at summit altitude';
+    if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · MET Norway model, at the altitude shown on each line';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();
     $('country').innerHTML = '<option value="">all</option>' + countries.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
     renderPow(); render();
