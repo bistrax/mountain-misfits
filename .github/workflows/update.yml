@@ -5,8 +5,6 @@ on:
     - cron: "17 */3 * * *"   # meteo ogni 3 ore (regola di cache MET Norway fuori dai paesi nordici)
     - cron: "41 4 * * 1"     # stazioni ogni lunedì
   workflow_dispatch:
-  push:
-    branches: [main]
 
 permissions:
   contents: write
@@ -14,7 +12,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: verifica-meteo
   cancel-in-progress: false
 
 jobs:
@@ -52,17 +50,3 @@ jobs:
           git pull --rebase
           git push
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: site
-
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
