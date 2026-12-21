@@ -1,15 +1,11 @@
 name: Aggiorna dati e pubblica
 
+# SOLO PROVA sul ramo verifica-meteo: 100 stazioni, niente pubblicazione.
 on:
-  schedule:
-    - cron: "17 */3 * * *"   # meteo ogni 3 ore (regola di cache MET Norway fuori dai paesi nordici)
-    - cron: "41 4 * * 1"     # stazioni ogni lunedì
   workflow_dispatch:
 
 permissions:
   contents: write
-  pages: write
-  id-token: write
 
 concurrency:
   group: verifica-meteo
@@ -23,30 +19,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-
-      - name: Stazioni da OpenSkiMap e paesi da OpenStreetMap (il lunedì, o se mancano)
-        if: github.event.schedule == '41 4 * * 1' || github.event_name == 'workflow_dispatch' || hashFiles('site/data/resorts.json') == '' || hashFiles('site/data/towns.json') == ''
+      - name: Prova paesi e meteo su 100 stazioni
         run: |
-          python scripts/build_resorts.py
-          python scripts/fetch_photos.py
-          python scripts/find_towns.py
+          time TOWNS_MAX=100 TOWNS_MINUTES=8 python -u scripts/find_towns.py
+          time WEATHER_MAX_RESORTS=100 python -u scripts/fetch_weather.py
           git config user.name "mountain-misfits-bot"
           git config user.email "actions@users.noreply.github.com"
-          git add site/data/resorts.json site/data/photos.json site/data/towns.json
-          git diff --cached --quiet || git commit -m "Aggiorna le stazioni da OpenSkiMap"
-          git pull --rebase
+          git add -f site/data/towns.json site/data/weather.json
+          git commit -m "Prova: paesi e meteo su 100 stazioni"
           git push
-
-      - name: Meteo da MET Norway e impianti aperti da LiftRadar (solo aggiornamenti programmati o manuali)
-        if: github.event_name != 'push' || hashFiles('site/data/weather.json') == '' || hashFiles('site/data/lifts.json') == ''
-        run: |
-          python scripts/fetch_weather.py
-          python scripts/fetch_lifts.py
-          git config user.name "mountain-misfits-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add -f site/data/weather.json
-          [ -f site/data/lifts.json ] && git add -f site/data/lifts.json
-          git diff --cached --quiet || git commit -m "Aggiorna il meteo"
-          git pull --rebase
-          git push
-

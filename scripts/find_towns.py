@@ -7,7 +7,11 @@ Se non c'è niente entro 6 km, la stazione resta senza paese: niente dati invent
 La quota non si prende qui: la dà MET Norway con il suo modello del terreno, e fetch_weather.py
 scarta il paese se la quota non è credibile (più di 300 m sotto la base delle piste o sopra la cima).
 
-Uscita: site/data/towns.json  {id stazione: {name, lat, lon, place}}
+Lavora un po' alla volta: tiene i paesi già trovati e a ogni giro cerca solo le stazioni nuove,
+entro TOWNS_MINUTES minuti, così non rallenta il meteo e Overpass non viene sovraccaricato.
+Le stazioni senza paese sono salvate come null, per non cercarle di nuovo.
+
+Uscita: site/data/towns.json  {id stazione: {name, lat, lon, place} oppure null}
 Dati: OpenStreetMap via Overpass API, licenza ODbL.
 """
 import json, math, os, re, time, urllib.parse, urllib.request
@@ -16,7 +20,9 @@ DIR = os.path.join(os.path.dirname(__file__), "..", "site", "data")
 UA = "MountainMisfits/1.0 (github.com/bistrax/mountain-misfits)"
 OVERPASS = os.environ.get("OVERPASS_URL", "https://overpass-api.de/api/interpreter")
 RAGGIO = 6000  # metri dal centro della stazione
-LOTTO = 40     # stazioni per richiesta
+LOTTO = 20     # stazioni per richiesta
+MINUTI = float(os.environ.get("TOWNS_MINUTES", "10"))
+MASSIMO = int(os.environ.get("TOWNS_MAX", "0"))  # 0 = tutte (per le prove: solo le prime N)
 RANGO = {"town": 3, "village": 2, "hamlet": 1}
 VUOTE = {"ski", "skigebiet", "station", "resort", "area", "domaine", "skiable", "skiarena", "lifts", "monte",
          "mont", "mount", "mountain", "valley", "valle", "center", "centre", "snow", "park", "sport", "sports",
@@ -37,14 +43,14 @@ def chiedi(lotto):
     pezzi = "".join(f'node(around:{RAGGIO},{s["lat"]},{s["lon"]})[place~"^(town|village|hamlet)$"][name];' for s in lotto)
     q = f"[out:json][timeout:120];({pezzi});out;"
     data = urllib.parse.urlencode({"data": q}).encode()
-    for tentativo in range(4):
+    for tentativo in range(3):
         try:
             req = urllib.request.Request(OVERPASS, data=data, headers={"User-Agent": UA})
-            with urllib.request.urlopen(req, timeout=180) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 return json.load(r).get("elements", [])
         except Exception as e:
-            print("riprovo:", e)
-            time.sleep(20 * (tentativo + 1))
+            print("riprovo:", e, flush=True)
+            time.sleep(30 * (tentativo + 1))
     return None
 
 
@@ -72,29 +78,34 @@ def scegli(s, luoghi):
 
 
 def main():
+    inizio = time.monotonic()
     resorts = json.load(open(os.path.join(DIR, "resorts.json"), encoding="utf-8"))["resorts"]
+    if MASSIMO:
+        resorts = resorts[:MASSIMO]
     percorso = os.path.join(DIR, "towns.json")
-    prima = {}
+    paesi = {}
     if os.path.exists(percorso):
-        prima = json.load(open(percorso, encoding="utf-8")).get("towns", {})
-    paesi, falliti = {}, 0
-    for i in range(0, len(resorts), LOTTO):
-        lotto = resorts[i:i + LOTTO]
+        paesi = json.load(open(percorso, encoding="utf-8")).get("towns", {})
+    da_fare = [s for s in resorts if str(s["id"]) not in paesi]
+    print(f"stazioni già controllate: {len(resorts) - len(da_fare)}, da cercare: {len(da_fare)}", flush=True)
+    fatte, falliti = 0, 0
+    for i in range(0, len(da_fare), LOTTO):
+        if time.monotonic() - inizio > MINUTI * 60:
+            print("tempo finito: le altre al prossimo giro", flush=True)
+            break
+        lotto = da_fare[i:i + LOTTO]
         luoghi = chiedi(lotto)
-        if luoghi is None:  # Overpass non risponde: tengo i paesi della settimana scorsa
+        if luoghi is None:  # Overpass non risponde: riprovo al prossimo giro
             falliti += 1
-            for s in lotto:
-                if str(s["id"]) in prima:
-                    paesi[str(s["id"])] = prima[str(s["id"])]
             continue
         for s in lotto:
-            p = scegli(s, luoghi)
-            if p:
-                paesi[str(s["id"])] = p
+            paesi[str(s["id"])] = scegli(s, luoghi)
+        fatte += len(lotto)
         time.sleep(2)
     with open(percorso, "w", encoding="utf-8") as fh:
         json.dump({"source": "OpenStreetMap (ODbL) via Overpass", "towns": paesi}, fh, ensure_ascii=False, separators=(",", ":"))
-    print(f"paese trovato per {len(paesi)} stazioni su {len(resorts)}; lotti non riusciti: {falliti}")
+    trovati = sum(1 for v in paesi.values() if v)
+    print(f"cercate ora {fatte}; con paese {trovati} su {len(paesi)} controllate; lotti non riusciti: {falliti}", flush=True)
 
 
 if __name__ == "__main__":
