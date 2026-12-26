@@ -68,3 +68,8 @@ input:focus,select:focus,button:focus{outline:3px solid var(--lime);outline-offs
 .live .lc b{font-family:Anton,sans-serif;font-weight:400;font-size:28px;color:var(--paper);line-height:1.1}
 .live .lc small{font-size:16px;color:var(--grey)}
 .live .ln{font-size:12px;color:var(--grey);margin:0}
+.pass{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.pass b{font-family:Anton,sans-serif;font-weight:400;font-size:20px;letter-spacing:1px}
+.pass span{font-size:12px;color:var(--grey)}
+.pass.none{font-family:Anton,sans-serif;font-size:15px;letter-spacing:1px;color:var(--grey)}
+.pass.none a{font-family:'Special Elite',monospace;font-size:12px;letter-spacing:0}

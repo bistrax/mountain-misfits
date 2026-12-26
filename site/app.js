@@ -3,7 +3,7 @@
   var KIND = ['novice', 'easy', 'intermediate', 'advanced', 'expert', 'freeride', 'other'];
   var LABEL = { novice: 'green', easy: 'blue', intermediate: 'red', advanced: 'black', expert: 'expert', freeride: 'freeride', other: 'other' };
   var PAGE = 48;
-  var state = { resorts: [], weather: {}, photos: {}, lifts: {}, shown: PAGE };
+  var state = { resorts: [], weather: {}, photos: {}, lifts: {}, prices: {}, shown: PAGE };
   var $ = function (id) { return document.getElementById(id); };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
@@ -100,6 +100,17 @@
     var latin = parts.filter(function (x) { return /[A-Za-z]/.test(x) && !/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0400-\u04ff]/.test(x); });
     return latin.length ? latin[0] : parts[0];
   }
+  function pass(r) {
+    var p = state.prices[String(r.id)];
+    if (!p || !p.url) return '';
+    var link = '<a href="' + esc(p.url) + '" target="_blank" rel="noopener">' + (p.price != null ? 'official prices' : 'ski pass prices on the official site') + '</a>';
+    if (p.price == null) return '<p class="pass none">SKI PASS · ' + link + '</p>';
+    var sym = { EUR: '€', CHF: 'CHF ', SEK: 'SEK ', NOK: 'NOK ' }[p.cur] || (p.cur + ' ');
+    var price = p.price % 1 ? p.price.toFixed(2) : String(p.price);
+    var day = p.checked ? new Date(p.checked).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+    return '<p class="pass"><b>SKI PASS ' + esc(sym + price) + '</b><span>' + esc(p.label || '') + (p.pass ? ' · ' + esc(p.pass) : '') +
+      (day ? ' · checked ' + esc(day) : '') + ' · ' + link + '</span></p>';
+  }
   function card(r) {
     var w = state.weather[String(r.id)] || {};
     var total = r.totalKm || 0;
@@ -131,6 +142,7 @@
       '<p class="where">' + esc([r.region, r.country].filter(Boolean).join(' · ')) + '</p>' +
       '<div class="facts"><span>⛰ ' + el + '</span><span title="length of the runs drawn on OpenStreetMap: often lower than what the resort advertises">' + total + ' km mapped*</span><span>' + (r.lifts || 0) + ' lifts</span></div>' +
       (bar ? '<div class="bar" aria-hidden="true">' + bar + '</div><div class="legend">' + legend + '</div>' : '') +
+      pass(r) +
       live(r) +
       (ol ? '<div class="outlook ' + ol[1] + '">' + ol[0] + '<span>snow outlook · estimate</span></div>' : '') +
       nowHtml +
@@ -168,13 +180,14 @@
   }
   function load(u) { return fetch(u, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(u); return r.json(); }); }
 
-  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; }), load('data/photos.json').catch(function () { return { photos: {} }; }), load('data/lifts.json').catch(function () { return { lifts: {} }; })]).then(function (res) {
+  Promise.all([load('data/resorts.json'), load('data/weather.json').catch(function () { return { weather: {} }; }), load('data/photos.json').catch(function () { return { photos: {} }; }), load('data/lifts.json').catch(function () { return { lifts: {} }; }), load('data/prices.json').catch(function () { return { prices: {} }; })]).then(function (res) {
     state.resorts = res[0].resorts || [];
     var names = (typeof Intl !== 'undefined' && Intl.DisplayNames) ? new Intl.DisplayNames(['en'], { type: 'region' }) : null;
     state.resorts.forEach(function (r) { if (!r.country && r.cc && names) { try { r.country = names.of(r.cc); } catch (e) {} } });
     state.weather = res[1].weather || {};
     state.photos = res[2].photos || {};
     state.lifts = res[3].lifts || {};
+    state.prices = res[4].prices || {};
     if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · MET Norway model, at the altitude shown on each line';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();
     $('country').innerHTML = '<option value="">all</option>' + countries.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');

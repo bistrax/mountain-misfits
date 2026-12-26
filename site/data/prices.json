@@ -1,0 +1,396 @@
+{
+ "source": "resorts' official price pages, checked by hand",
+ "updated": "2026-12-26",
+ "prices": {
+  "e7e3d13c43352fdc607042da471a26e824b7a195": {
+   "price": 89.0,
+   "cur": "EUR",
+   "url": "https://www.dolomitisuperski.com/dam/jcr:92f51c2d-ec03-4c05-9a48-8cf67db8e301/Dolomiti_Superski_Comunicato_Stampa_Inverno_2026_27_Novita_Prezzi.pdf",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "53a8bb068ae7f82160a4c6e2df63ee3a724b62dd": {
+   "url": "https://www.skiamade.com/pdf/Tickets/Mehrtageskarten/2026-27/Multiday%20skipass%20prices%202026-27.pdf",
+   "checked": "2026-12-26"
+  },
+  "68b126bc3175516c9263aed7635d14e37ff360dc": {
+   "price": 84.2,
+   "cur": "EUR",
+   "url": "https://www.les3vallees.com/en/skipass/day-solo-pass",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "d95a2f3765ba6d88e9ba6ea416c3127f862b0d3f": {
+   "url": "https://pass.lesgets.com/en/skipass-prices/",
+   "checked": "2026-12-26"
+  },
+  "91c44085267ba327e1007afebcef144f436d686d": {
+   "url": "https://www.skipass-laplagne.com/en/public-prices",
+   "checked": "2026-12-26"
+  },
+  "ab64447adfc4646992e5e055f531038d949a74b2": {
+   "url": "https://forfait.megeve.com/hiver/wp-content/uploads/sites/7/2026/05/26-27-Evasion-FR.pdf",
+   "checked": "2026-12-26"
+  },
+  "180faeea32aba7b22fbe1438b0a3a82f6a2a4ad8": {
+   "price": 82.0,
+   "cur": "EUR",
+   "url": "https://www.saalbach.com/en/winter/skitickets/peak-season",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "0eb3f505504a5f672bc64284d65ed75802b3de95": {
+   "price": 85.0,
+   "cur": "EUR",
+   "url": "https://www.skiarlberg.at/en/tickets-season-times/prices-tickets-winter",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "37ee9c6ba5b44864ba844f804938a8b815f8b717": {
+   "price": 79.5,
+   "cur": "EUR",
+   "url": "https://www.kitzbueheler-alpen.com/en/kam/wi/ski/prices.html",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "fc76f378a2f19efc5228c60d97c895dde82ac2c5": {
+   "url": "https://www.matterhornparadise.ch/ZBAG/13-trade/01-downloads/03-prospekte-broschueren/starting-prices-ski-passes-winter-26-27.pdf",
+   "checked": "2026-12-26"
+  },
+  "d1b585cc584728f3323f76415a632f783c4ac52f": {
+   "url": "https://www.valcenis.com/en/ski-et-glisse/les-forfaits-de-ski/",
+   "checked": "2026-12-26"
+  },
+  "1eeb56a80185ff1dff644357f9f747842d0f620c": {
+   "url": "https://www.kitzski.at/media/preise-bgr-26-27-de.pdf",
+   "checked": "2026-12-26"
+  },
+  "fa9477e20c9caa871737f7a1348b911870394799": {
+   "price": 94.0,
+   "cur": "CHF",
+   "url": "https://verbier4vallees.ch/en/useful-information/prices-winter",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "0345d73f7a4bf0f49815ccb16306a3ec6371544b": {
+   "price": 52.0,
+   "cur": "EUR",
+   "url": "https://www.prazsurarly.com/en/ski-packages",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "f47f7e05cc676b25b6a00f77f0b86a897f03018c": {
+   "url": "https://www.skipass-laplagne.com/en/public-prices",
+   "checked": "2026-12-26"
+  },
+  "e7c4c03bd7f9a3d907ff566775cfba1823bcf2ae": {
+   "price": 51.0,
+   "cur": "EUR",
+   "url": "https://www.praloup.com/en/?p=676",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Pra Loup Grand Domaine pass"
+  },
+  "1fd29b021584344dd3b8f2960fe561faf357bfe2": {
+   "price": 81.5,
+   "cur": "EUR",
+   "url": "https://www.schladming-dachstein.at/de/urlaub-planen/tickets-preise/ski-tickets",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27 · ticket office (online from €69.50)"
+  },
+  "efaa82d7ae8e42868f19ed2abb8001f518a404d0": {
+   "price": 63.0,
+   "cur": "EUR",
+   "url": "https://www.grand-massif.com/en/ski-offers/package-rates/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "1164f5d49e7b6c2d5f7ae7db3943116e7e15438e": {
+   "price": 68.0,
+   "cur": "EUR",
+   "url": "https://skipass.alpedhuez.com/en/winter/lift-pass/daily-ski-pass/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "e587928ea763f20b3232a5069c5d2438d09b6908": {
+   "price": 80.5,
+   "cur": "EUR",
+   "url": "https://www.serfaus-fiss-ladis.at/en/winter-holiday/ski-pass-prices/without-sfl-guest-card-rate",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "dec537b602584db89d89ab114a619f1ae356398e": {
+   "price": 78.0,
+   "cur": "EUR",
+   "url": "https://www.lesarcs-peiseyvallandry.com/en/pass-essentiel",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Les Arcs/Peisey-Vallandry pass"
+  },
+  "4ae9b0cba5454d6f0921bf413c33a267f1d63cca": {
+   "url": "https://arosalenzerheide.swiss/en/Ski-Area/Lift-Company/Tickets-rates-winter",
+   "checked": "2026-12-26"
+  },
+  "7c2f2690d339d9df6f820e7c6e596a9b0ba3dce5": {
+   "url": "https://www.ischgl.com/en/winter/operating-times-prices/skipass-prices-silvretta",
+   "checked": "2026-12-26"
+  },
+  "94cb050e1e20e04e822c14216840885aea2eafcc": {
+   "url": "https://www.serrechevalier-pass.com/en/price-list",
+   "checked": "2026-12-26"
+  },
+  "23365b5cea5dad5b58d9ffc5506ff573f96cb70b": {
+   "price": 77.0,
+   "cur": "EUR",
+   "url": "https://courchevel.com/en/a/courchevel-valley-79642/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Courchevel Valley pass"
+  },
+  "125d02338620dc079d5d635595a099370161bf83": {
+   "url": "https://www.baqueira.es/es/tarifas",
+   "checked": "2026-12-26"
+  },
+  "775634f8f5f5b0724ecd27d82909b2008d58f7d5": {
+   "price": 60.5,
+   "cur": "EUR",
+   "url": "https://www.saintsorlindarves.com/sites/default/files/2026-11/RM%20TARIFS%20PUBLICS%20SYBELLES%202026-2027%20V11-10-2026.pdf",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "d5ff708ce6a4ab382afaeb81310e7317494b6fbb": {
+   "url": "https://www.laax.com/tickets",
+   "checked": "2026-12-26"
+  },
+  "e13d9d82f727b3101571e54b9aeeb900a8286337": {
+   "price": 71.2,
+   "cur": "EUR",
+   "url": "https://www.skipassmeribelmottaret.com/en/meribel-skipass-prices",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Méribel Valley pass"
+  },
+  "3ab7375c4734163405f0f77a7c5a6afdfd600b73": {
+   "price": 73.5,
+   "cur": "EUR",
+   "url": "https://courchevel.com/en/a/val-thorens-orelle-ski-area-93436/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Val Thorens-Orelle pass"
+  },
+  "97a14cedc5b0e781e9bd9857df1426b9376c7462": {
+   "url": "https://forfait.megeve.com/hiver/wp-content/uploads/sites/7/2026/05/26-27-Evasion-FR.pdf",
+   "checked": "2026-12-26"
+  },
+  "de4f884c40976fe9d18c23d0bab174c1d6b79218": {
+   "url": "https://www.grandvalira.com/en/ski-pass/day",
+   "checked": "2026-12-26"
+  },
+  "0c1ee22aff92dce160be7b206226d0e3b73328b2": {
+   "price": 54.9,
+   "cur": "EUR",
+   "url": "https://www.skipass-valmeinier.com/media/download/valmeinierb2c/cms/media/tarifspubGT.pdf",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "9d0b2c5e0fcac9deba9c727a834cac4b43a5d2c9": {
+   "url": "https://www.vars.com/en/plan-my-trip-to/our-packages-in/ski-passes-and-activities/",
+   "checked": "2026-12-26"
+  },
+  "4c2ced763a21c1b8a5229a4766ed1f5912b4fd90": {
+   "price": 81.5,
+   "cur": "EUR",
+   "url": "https://schladming-dachstein.skiamade.com/en/wintertickets/daytickets",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27 · ticket office (online from €69.50)",
+   "pass": "Schladming-Dachstein pass"
+  },
+  "04d84a3789b94eba19ce3c951fece8117d931c03": {
+   "url": "https://www.dolomitisuperski.com/it/pianifica-e-acquista/skipass-e-prezzi?singleValley=300",
+   "checked": "2026-12-26"
+  },
+  "e61adbd637839187e907618f82887995b324f482": {
+   "url": "https://www.silvretta-montafon.at/en/tickets-prices/winter/day-multi-day-tickets",
+   "checked": "2026-12-26"
+  },
+  "bbbfaa27816f58cfdfecc5b692b0ee59dde891f5": {
+   "price": 82.0,
+   "cur": "EUR",
+   "url": "https://www.zillertalarena.com/en/arena/winter/tarife.html",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "f5fcc0e543cfb0e4d50280c286081c27d975697f": {
+   "url": "https://skipass.valmorel.com/en/all-prices/",
+   "checked": "2026-12-26"
+  },
+  "075db540453d13b0e660135085f40523940b95ba": {
+   "price": 70.0,
+   "cur": "EUR",
+   "url": "https://static.lesmenuires.com/files/tarifs-forfaits.pdf",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Les Menuires-St Martin pass"
+  },
+  "c5107fc2eb3f59b23211a3251a229b06d36f765c": {
+   "price": 85.0,
+   "cur": "EUR",
+   "url": "https://www.skiarlberg.at/api/backend/download/en/asset?id=73562",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Ski Arlberg pass"
+  },
+  "0e7ba1fd10a2afbc6e188d1f9936f843cc665583": {
+   "price": 82.0,
+   "cur": "EUR",
+   "url": "https://www.mayrhofen.at/en/stories/prices-and-opening-hours-winter",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Mayrhofner Bergbahnen pass"
+  },
+  "fca6e2a27977f0cdca3016e8e9c4a9a643d53f2b": {
+   "url": "https://www.dolomitisuperski.com/en/plan-and-book/skipassandprices?singleValley=400",
+   "checked": "2026-12-26"
+  },
+  "0476a1aa89a08fae0039137271c0f9dd37b5d96f": {
+   "price": 68.0,
+   "cur": "EUR",
+   "url": "https://www.skipass-2alpes.com/en/pricing",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "95d07bbe7b52066bdd3653541ed114ac6d24ca93": {
+   "price": 72.9,
+   "cur": "EUR",
+   "url": "https://www.ok-bergbahnen.com/en/preisinformationen/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "3768b8c925737d2bdad4ea978f036485c508a6b3": {
+   "price": 83.0,
+   "cur": "EUR",
+   "url": "https://www.dreizinnen.com/en/skiing/tickets-prices/tickets-preise",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "3 Zinnen Dolomites pass"
+  },
+  "4c87ad2b81e6af13513c56907fa5850c59fa5e32": {
+   "price": 74.5,
+   "cur": "EUR",
+   "url": "https://livigno.eu/en/skipass-online",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27"
+  },
+  "0295b1657f53d93d0eb1fd692993c0d2909d6d73": {
+   "price": 75.0,
+   "cur": "EUR",
+   "url": "https://www.kronplatz.com/priceswinter",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Kronplatz pass"
+  },
+  "9b2093b6f51e5451ed93006189f00a937cefc2c6": {
+   "url": "https://www.fassa.com/it/cosa-fare/sci-alpino/skipass/prezzi-skipass-val-di-fassa-carezza",
+   "checked": "2026-12-26"
+  },
+  "064c258440982ec02bbffeb24ad3acffc7fa5ef0": {
+   "url": "https://www.lathuile.it/en/skipass-and-rates",
+   "checked": "2026-12-26"
+  },
+  "56ced770e47a5aac3bdafb41d79e72cee854d586": {
+   "url": "https://skipasscortina.com/EN/page17-winter-prices",
+   "checked": "2026-12-26"
+  },
+  "5ffd86e2374dc98261a846de36bfc510ab758dfc": {
+   "url": "https://monterosaski.eu/en/tariffazione-dinamica-monterosa-ski-19318",
+   "checked": "2026-12-26"
+  },
+  "12680fc9a50678784c430e16dd665faa22a6c47c": {
+   "price": 64.0,
+   "cur": "EUR",
+   "url": "https://roccaraso.net/tariffe/",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · Christmas holidays 2026/27"
+  },
+  "dcb15d6d8592e307e3cf6da3bc1dd4e759d75d90": {
+   "url": "https://www.seiseralm.it/en/winter-dolomites/ski-resort/ski-pass.html",
+   "checked": "2026-12-26"
+  },
+  "c443cc1044843c9e8087e6c40fe118eb8d8fa18b": {
+   "price": 83.0,
+   "cur": "EUR",
+   "url": "https://www.dreizinnen.com/en/skiing/tickets-prices/tickets-preise",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "3 Zinnen Dolomites pass"
+  },
+  "d68b7ce7be8a7b5b3a0e020eeb9dce4770f0da6b": {
+   "price": 77.0,
+   "cur": "EUR",
+   "url": "https://www.skiworldahrntal.it/en/info/prices/winter-prices",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Skiworld Ahrntal pass"
+  },
+  "a82f34f376325886d7e9645f44a5f0e20084e78f": {
+   "url": "https://www.vialattea.it/wp-content/uploads/2026/07/Prezziario-ITA_3.pdf",
+   "checked": "2026-12-26"
+  },
+  "35a6ed0e1f5424feddcbc15b62e84b1b97f07624": {
+   "url": "https://www.vialattea.it/wp-content/uploads/2026/07/Prezziario-ENG_3.pdf",
+   "checked": "2026-12-26"
+  },
+  "fd830ae87b04dcc7ab252d9b7f21cb21029dd61f": {
+   "url": "https://www.campigliodolomiti.it/en/skiarea/inverno/skipass/skipass-skiarea",
+   "checked": "2026-12-26"
+  },
+  "bffad13dcc96a8c292c819dc670726b0be3a7f5d": {
+   "url": "https://www.pontedilegnotonale.com/en/skipass/skipass-prices/",
+   "checked": "2026-12-26"
+  },
+  "80f1b9fb69d6d58d8c0211a019de956673e86a18": {
+   "url": "https://pila.it/en/skipass-pila/daily-skipass/",
+   "checked": "2026-12-26"
+  },
+  "00e3880c19b3ca1bb412d2274d3c15bf4a2598f9": {
+   "price": 72.0,
+   "cur": "EUR",
+   "url": "https://skicivetta.com/en/skipass/prices",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season 2026/27",
+   "pass": "Civetta pass"
+  },
+  "26affab63c6efa3eb88812bf68e50db4ff988dbe": {
+   "url": "https://www.skiareasanpellegrino.it/wp-content/uploads/2026/10/skipass-ALSP-2026-27.pdf",
+   "checked": "2026-12-26"
+  },
+  "712f8e147bed9e60894d62fb3dad2619ac81966a": {
+   "price": 63.0,
+   "cur": "EUR",
+   "url": "https://www.alpecimbra.it/files/content/99531_12053_2_0/listino-prezzi-skipass-26-27.pdf",
+   "checked": "2026-12-26",
+   "label": "adult · 1 day · high season weekends & holidays 2026/27",
+   "pass": "Alpe Cimbra pass"
+  },
+  "ab7961704073ef3c88692eee6638c6622112defc": {
+   "url": "https://www.arabba.it/files/content/1386804_55461_3_0/06-arabba-marmolada-prezzi-prices-2026-2027.pdf",
+   "checked": "2026-12-26"
+  },
+  "460ec79a25db5d4f4d274a2fbeb274810a25a490": {
+   "url": "https://mondoleski.skiperformance.com/it/inverno/support/prices",
+   "checked": "2026-12-26"
+  },
+  "11b4273361f22eb084db41a3270d66fe1db2e7c1": {
+   "url": "https://www.sanmartino.com/sanmartino/documenti-files/prezzi-skipass-e-card-skibus/prezzi-skipass-san-martino-p-rolle.pdf",
+   "checked": "2026-12-26"
+  },
+  "d45b83e0e69c153a4880dd640f9e6c00a53401a7": {
+   "url": "https://www.bormioski.eu/en/bormio-skipass/",
+   "checked": "2026-12-26"
+  },
+  "8cb4e532f1ec298dd8e93c1b265d00c4ac0b4512": {
+   "url": "https://ovindolimagnola.it/skipass-giornalieri/",
+   "checked": "2026-12-26"
+  }
+ }
+}
