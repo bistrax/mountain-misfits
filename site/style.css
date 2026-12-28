@@ -110,3 +110,17 @@ main.menu .brand{font-size:76px}
 main.menu .badge{width:min(300px,38vh)}
 .foot.menu{margin-top:0;padding-top:16px;padding-bottom:16px}
 }
+
+/* merch */
+.shop{max-width:980px;padding-bottom:30px}
+.shop h1{margin-top:18px}
+.item{background:var(--paper);color:var(--ink);border:4px solid var(--ink);outline:3px solid var(--paper);margin:26px 0;padding:18px}
+.item .pics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item img{display:block;width:100%;height:auto}
+.item h2{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(32px,8.5vw,48px);line-height:1.1;margin:14px 0 8px;color:var(--ink);background:none;padding:0;transform:none}
+.item p{margin:0 0 16px;font-size:17px}
+.buy{display:inline-block;font-family:Anton,sans-serif;font-size:26px;line-height:1.1;padding:12px 26px;background:var(--pink);color:var(--ink);text-decoration:none;border:4px solid var(--ink)}
+a.buy:hover,a.buy:focus-visible{background:var(--lime);color:var(--ink)}
+.buy.soon{background:var(--yel);transform:rotate(-1.5deg)}
+@media (min-width:900px){.item{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center;padding:24px}main.menu .go,main.menu .find{padding:14px 20px;margin-bottom:16px}}
+.go[hidden]{display:none}
