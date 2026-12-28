@@ -124,3 +124,8 @@ main.menu .badge{width:min(300px,38vh)}
 .buy.soon{background:var(--yel);transform:rotate(-1.5deg)}
 @media (min-width:900px){.item{display:grid;grid-template-columns:3fr 2fr;gap:28px;align-items:center;padding:24px}main.menu .go,main.menu .find{padding:14px 20px;margin-bottom:16px}}
 .go[hidden]{display:none}
+.item .where{margin:0 0 8px;font-size:15px}
+.buys{display:flex;flex-direction:column;gap:10px}
+.buys .buy{text-align:left;width:100%;font-size:24px}
+.buys .buy:nth-child(2){background:var(--lime)}.buys .buy:nth-child(3){background:var(--yel)}
+.buys .buy:hover,.buys .buy:focus-visible{background:var(--ink);color:var(--paper)}
