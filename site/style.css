@@ -101,3 +101,12 @@ input:focus,select:focus,button:focus{outline:3px solid var(--lime);outline-offs
 .find input{flex:1;min-width:0;border-color:var(--ink);background:var(--paper)}
 .find button{background:var(--ink);color:var(--lime);border-color:var(--ink);cursor:pointer;font-family:Anton,sans-serif;font-size:20px;padding:6px 18px}
 @media (prefers-reduced-motion:no-preference){.go,.find{transition:transform .12s}}
+/* computer: logo a sinistra, pulsanti a destra, tutto senza scorrere */
+@media (min-width:900px){
+.wrap.menu{max-width:1120px}
+main.menu{display:grid;grid-template-columns:1fr 1fr;column-gap:64px;align-items:center;min-height:calc(100vh - 210px)}
+main.menu .id,main.menu .acts{min-width:0}
+main.menu .brand{font-size:76px}
+main.menu .badge{width:min(300px,38vh)}
+.foot.menu{margin-top:0;padding-top:16px;padding-bottom:16px}
+}
