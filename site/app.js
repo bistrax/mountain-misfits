@@ -191,7 +191,10 @@
     if (res[1].updated) $('updated').textContent = 'forecast updated ' + new Date(res[1].updated).toLocaleString('en-GB') + ' · MET Norway model, at the altitude shown on each line';
     var countries = Array.from(new Set(state.resorts.map(function (r) { return r.country; }).filter(Boolean))).sort();
     $('country').innerHTML = '<option value="">all</option>' + countries.map(function (c) { return '<option>' + esc(c) + '</option>'; }).join('');
+    var asked = new URLSearchParams(location.search).get('q');
+    if (asked) $('q').value = asked;
     renderPow(); render();
+    if (asked) $('all-title').scrollIntoView();
   }).catch(function () {
     $('pow').innerHTML = '<li class="muted">data not available yet: the first update runs automatically.</li>';
   });

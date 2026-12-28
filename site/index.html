@@ -3,55 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mountain Misfits · Snow Map World</title>
-<meta name="description" content="Every ski resort in the world, its runs and the snow coming this week. Made by riders, for riders.">
+<title>Mountain Misfits</title>
+<meta name="description" content="Send us your fall, check the snow at your resort. Made by riders, for riders.">
+<link rel="icon" href="badge.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Permanent+Marker&family=Special+Elite&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="hero">
-  <div class="checker"></div>
-  <div class="wrap">
-    <p class="kicker">MOUNTAIN MISFITS // SNOW MAP WORLD</p>
-    <h1><span class="b1">WHERE</span> <span class="b2">IS</span> <span class="b3">IT</span> <span class="b4">DUMPING?</span></h1>
-    <p class="torn">every ski resort in the world.<br>its runs, the lifts open today, the snow coming in the next 3 days.</p>
+<div class="checker"></div>
+<main class="wrap menu">
+  <img class="badge" src="badge.webp" width="640" height="640" alt="">
+  <h1 class="brand" aria-label="Mountain Misfits"><span class="row" aria-hidden="true"><i>M</i><i>O</i><i>U</i><i>N</i><i>T</i><i>A</i><i>I</i><i>N</i></span><span class="row" aria-hidden="true"><i>M</i><i>I</i><i>S</i><i>F</i><i>I</i><i>T</i><i>S</i></span></h1>
+  <p class="motto">nobody rides alone.</p>
+
+  <a class="go p" href="https://www.dropbox.com/request/9xbmmp3fuasqfszqwxbz" target="_blank" rel="noopener"><b>SEND US YOUR FALL →</b><span>or your crew photo. We cut it, we post it, we tag you.</span></a>
+
+  <div class="find">
+    <a href="snow.html"><b>CHECK THE SNOW →</b><span>every resort: snow coming, weather, lifts open today.</span></a>
+    <form action="snow.html" method="get" role="search">
+      <input name="q" type="search" placeholder="type your resort" aria-label="Type your resort" autocomplete="off">
+      <button type="submit">GO</button>
+    </form>
   </div>
-</header>
 
-<main class="wrap">
-  <section aria-labelledby="pow-title">
-    <h2 id="pow-title" class="sticker">POW ALERT · NEXT 72H</h2>
-    <ol id="pow" class="pow"><li class="muted">loading forecasts…</li></ol>
-    <p class="muted small" id="updated"></p>
-  </section>
-
-  <section aria-labelledby="all-title">
-    <h2 id="all-title" class="sticker alt">ALL RESORTS</h2>
-    <div class="filters">
-      <label>Search <input id="q" type="search" placeholder="resort or region" autocomplete="off"></label>
-      <label>Country <select id="country"><option value="">all</option></select></label>
-      <label>Sort by <select id="sort">
-        <option value="km">km mapped</option>
-        <option value="lifts">lifts open now</option>
-        <option value="snow">snow in 72h</option>
-        <option value="top">highest summit</option>
-        <option value="name">name</option>
-      </select></label>
-    </div>
-    <p id="count" class="muted small"></p>
-    <div id="list" class="grid"></div>
-    <button id="more" class="more" type="button" hidden>show more</button>
-  </section>
+  <a class="go y" href="https://www.instagram.com/mountainmisfitscrew/"><b>JOIN THE CREW →</b><span>@mountainmisfitscrew on Instagram</span></a>
 </main>
-
-<footer class="wrap foot">
-  <p>Resorts, runs and lifts: <a href="https://openskimap.org">OpenSkiMap</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL). *Km mapped = the length of the runs drawn on OpenStreetMap, measured along each run: it is not the figure the resort advertises, which is often higher (resorts count in different ways). Check the official site for the advertised total. Resort photos: <a href="https://commons.wikimedia.org">Wikimedia Commons</a>, author and licence on each photo; resorts without a free photo show none.
-  Weather: <a href="https://api.met.no">MET Norway</a> (CC BY 4.0). Snow in cm is an estimate from precipitation at freezing temperatures. The snow outlook is our own estimate from the forecast (new snow, temperature, rain, wind), not a report from the resort.</p>
-  <p>Lifts and runs open today: <a href="https://liftradar.eu">LiftRadar</a> (CC BY 4.0), collected from each resort's own report, which is credited on the card. Reports can be late or wrong, and they cover only the European resorts LiftRadar follows: the others show "no live report".</p>
-  <p><strong>Always check the official resort site and the avalanche bulletin before you ride.</strong></p>
+<footer class="wrap foot menu">
+  <p>18+ only for videos and photos, and everyone in them has to agree. No yes, no post.</p>
   <p class="tag">#mountainmisfits</p>
 </footer>
-<script src="app.js"></script>
 </body>
 </html>
