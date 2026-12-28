@@ -129,3 +129,4 @@ main.menu .badge{width:min(300px,38vh)}
 .buys .buy{text-align:left;width:100%;font-size:24px}
 .buys .buy:nth-child(2){background:var(--lime)}.buys .buy:nth-child(3){background:var(--yel)}
 .buys .buy:hover,.buys .buy:focus-visible{background:var(--ink);color:var(--paper)}
+.buys .buy{box-sizing:border-box}
