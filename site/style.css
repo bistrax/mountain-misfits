@@ -79,8 +79,8 @@ input:focus,select:focus,button:focus{outline:3px solid var(--lime);outline-offs
 .back:hover{color:var(--ink);background:var(--lime)}
 .menu{max-width:620px;padding-bottom:10px}
 .foot.menu{margin-top:20px}
-.menu .badge{display:block;width:min(34vw,170px);height:auto;margin:14px auto 0}
-.brand{justify-content:center;gap:0;flex-direction:column;align-items:center;font-size:clamp(46px,14vw,86px)}
+.menu .badge{display:block;width:min(62vw,300px);height:auto;margin:14px auto 0}
+.brand{justify-content:center;gap:0;flex-direction:column;align-items:center;font-size:clamp(46px,15vw,96px)}
 .brand .row{display:flex;padding:0}
 .brand i{font-style:normal;font-family:Anton,sans-serif;color:var(--ink);background:var(--paper);padding:2px .14em;line-height:1.12}
 .brand i:nth-child(4n+2){background:var(--pink);transform:rotate(-3deg)}
