@@ -33,6 +33,7 @@ CORREZIONI = {
     "Macesnovc Rateče": ("Slovenia", "SI", "Upper Carniola"),
     "Sella Nevea - Kanin, Sella Nevea - Canin, Kanin - Sella Nevea": ("Italy", "IT", "Udine"),
     "Norefjell": ("Norway", "NO", "Buskerud"),
+    "Les Deux Alpes": ("France", "FR", "Isère"),
 }
 DOMINI = "at it ch de fr cz pl sk si se no fi es ad ro bg hr hu rs li gr".split()
 
