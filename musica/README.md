@@ -11,7 +11,7 @@ Si alternano una settimana ciascuna:
 
 ## Citazione obbligatoria (solo settimane punk)
 
-In fondo alla didascalia, prima degli hashtag, aggiungere questa riga:
+Come ultima riga della didascalia, SOTTO gli hashtag (scelta di Luca), aggiungere:
 
 ```
 Guitar & bass samples: tonejs-instruments, CC BY 3.0 (edited)
