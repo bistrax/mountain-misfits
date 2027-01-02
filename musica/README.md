@@ -1,6 +1,6 @@
 # Basi musicali del Pow Alert
 
-Scelte da Luca il 2 gennaio 2027. Musica originale, sintetizzata: nessun diritto di altri.
+Scelte da Luca il 2 gennaio 2027. Musica originale. La dubstep è tutta sintetizzata. La punk usa note registrate di chitarra e basso elettrico della raccolta tonejs-instruments (https://github.com/nbrosowsky/tonejs-instruments), licenza CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/), modificate: la fonte va citata.
 
 Si alternano una settimana ciascuna:
 
@@ -8,6 +8,16 @@ Si alternano una settimana ciascuna:
 | --- | --- | --- |
 | dispari | `pow-alert-dubstep.flac` | 7 e 21 gennaio 2027, ... |
 | pari | `pow-alert-punk.flac` | 14 e 28 gennaio 2027, ... |
+
+## Citazione obbligatoria (solo settimane punk)
+
+In fondo alla didascalia, prima degli hashtag, aggiungere questa riga:
+
+```
+Guitar & bass samples: tonejs-instruments, CC BY 3.0 (edited)
+```
+
+Con la dubstep non serve.
 
 ## Come montarle
 
